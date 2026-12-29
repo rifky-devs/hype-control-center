@@ -1,0 +1,460 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="clr-namespace:Hype" x:Class="Hype.Dashboard" Title="HYPE Control Center" Width="1120" Height="780" MinWidth="860"
+    MinHeight="540" Background="{DynamicResource Base}" Foreground="#F4F3EF" FontFamily="Segoe UI" FontSize="14"
+    WindowStartupLocation="CenterScreen" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+    <Window.Icon>
+        <DrawingImage>
+            <DrawingImage.Drawing>
+                <GeometryDrawing Brush="#FF7845" Geometry="M0,24 L7,0 14,0 11.5,9 20,9 22.5,0 30,0 23,24 16,24 18.5,15 10,15 7.5,24 Z"/>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+    </Window.Icon>
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Hype;component/Controls/Theme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <DockPanel Background="{DynamicResource Base}">
+        <Border DockPanel.Dock="Top" BorderThickness="0,0,0,1" BorderBrush="#303135" Padding="28,15">
+            <Grid>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                    <Path Fill="{StaticResource Orange}"
+                        Data="M0,24 L7,0 14,0 11.5,9 20,9 22.5,0 30,0 23,24 16,24 18.5,15 10,15 7.5,24 Z"/>
+                    <TextBlock Text="HYPE" FontWeight="Black" FontSize="21" Margin="9,0,0,1"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <RadioButton GroupName="Tab" x:Name="HomeTab" Tag="0" Content="Ringkasan" Checked="Navigate" IsChecked="True"/>
+                    <RadioButton GroupName="Tab" x:Name="ProcessesTab" Tag="1" Content="Proses" Checked="Navigate"/>
+                    <RadioButton GroupName="Tab" x:Name="BatteryTab" Tag="2" Content="Baterai" Checked="Navigate"/>
+                    <RadioButton GroupName="Tab" x:Name="ThermalTab" Tag="4" Content="Pendinginan" Checked="Navigate"/>
+                    <RadioButton GroupName="Tab" x:Name="SettingsTab" Tag="3" Content="Pengaturan" Checked="Navigate"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Ellipse x:Name="Dot" Width="7" Height="7" Fill="#8DD8A8"/>
+                    <TextBlock x:Name="Stamp" Margin="9,0,14,0" FontFamily="Consolas" VerticalAlignment="Center"/>
+                    <Button x:Name="Toggle" FontFamily="Segoe MDL2 Assets" Content="" Padding="11"
+                        AutomationProperties.Name="Jeda atau lanjutkan pemantauan" ToolTip="Jeda pemantauan" Click="Pause"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+        <Border x:Name="Notice" DockPanel.Dock="Top" Background="#37261E" Padding="32,9" Visibility="Collapsed">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Click="Dismiss" Content="Tutup" Padding="12,5"/>
+                <TextBlock x:Name="NoticeText" Foreground="#FFC0A5" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            </DockPanel>
+        </Border>
+        <TextBlock x:Name="Warning" DockPanel.Dock="Bottom" HorizontalAlignment="Center" Foreground="#FFAC87"
+            Visibility="Collapsed" Margin="8"/>
+        <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Grid Margin="32,0,32,24" MaxWidth="1420">
+                <Grid x:Name="Home">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*" MinHeight="364"/>
+                    </Grid.RowDefinitions>
+                    <Grid Height="212" x:Name="Hero">
+                        <Viewbox HorizontalAlignment="Right" Width="{Binding ActualWidth,ElementName=ArtSpace}">
+                            <h:LaptopArt Width="450" Height="200"/>
+                        </Viewbox>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="54*"/>
+                                <ColumnDefinition Width="46*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="1" x:Name="ArtSpace"/>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="Maker" FontSize="13" FontWeight="Bold" Foreground="{StaticResource Orange}"/>
+                                <TextBlock x:Name="Model" FontSize="34" FontWeight="SemiBold" Margin="0,4,0,8"
+                                    TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="Chip" Foreground="#CACDD0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="Uptime" Style="{StaticResource Sub}" Margin="0,15,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="66*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="34*" MinWidth="294"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource Card}">
+                            <DockPanel>
+                                <DockPanel DockPanel.Dock="Top">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <RadioButton GroupName="Span" x:Name="ShortRange" Tag="0" Content="1 mnt"
+                                            Checked="RangeChanged" IsChecked="True"/>
+                                        <RadioButton GroupName="Span" x:Name="LongRange" Tag="1" Content="5 mnt" Checked="RangeChanged"/>
+                                    </StackPanel>
+                                    <TextBlock Text="Kinerja" Style="{StaticResource Title}"/>
+                                </DockPanel>
+                                <Grid DockPanel.Dock="Top" Margin="0,14,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition/>
+                                    </Grid.ColumnDefinitions>
+                                    <Button Grid.Column="0" Click="MetricChanged" Tag="0" Background="Transparent" Padding="0"
+                                        HorizontalAlignment="Left" ToolTip="Tampilkan grafik CPU">
+                                        <StackPanel MinWidth="136">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Ellipse Width="9" Height="9" Fill="#FF7845" Margin="0,1,8,0"/>
+                                                <TextBlock Text="CPU" FontWeight="SemiBold"/>
+                                            </StackPanel>
+                                            <TextBlock x:Name="CpuValue" Style="{StaticResource Big}"/>
+                                            <TextBlock x:Name="CpuInfo" Style="{StaticResource Sub}"/>
+                                            <Border x:Name="CpuUnderline" Height="2" Margin="0,12,0,0" Background="#FF7845"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="ChooseMemory" Grid.Column="1" Click="MetricChanged" Tag="1"
+                                        Background="Transparent" Padding="0" HorizontalAlignment="Left"
+                                        ToolTip="Tampilkan grafik Memori">
+                                        <StackPanel MinWidth="136">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Ellipse Width="9" Height="9" Fill="#83C5DA" Margin="0,1,8,0"/>
+                                                <TextBlock Text="Memori" FontWeight="SemiBold"/>
+                                            </StackPanel>
+                                            <TextBlock x:Name="MemoryValue" Style="{StaticResource Big}"/>
+                                            <TextBlock x:Name="MemoryInfo" Style="{StaticResource Sub}"/>
+                                            <Border x:Name="MemoryUnderline" Height="2" Margin="0,12,0,0" Background="Transparent"/>
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                                <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                                    <TextBlock x:Name="Summary" DockPanel.Dock="Right" Style="{StaticResource Sub}"/>
+                                    <TextBlock x:Name="ChartLabel" Foreground="{StaticResource Orange}" FontWeight="SemiBold"/>
+                                </DockPanel>
+                                <h:Timeline x:Name="Graph" MinHeight="115"/>
+                            </DockPanel>
+                        </Border>
+                        <Grid Grid.Column="2">
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition Height="16"/>
+                                <RowDefinition/>
+                            </Grid.RowDefinitions>
+                            <Border Grid.Row="0" Style="{StaticResource Card}">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Click="GoBattery" ToolTip="Detail baterai" Padding="8"
+                                            FontFamily="Segoe MDL2 Assets" Content=""/>
+                                        <TextBlock Text="Baterai" Style="{StaticResource Title}"/>
+                                    </DockPanel>
+                                    <TextBlock Grid.Row="1" Style="{StaticResource Big}" x:Name="Battery" FontSize="34"/>
+                                    <StackPanel Grid.Row="2">
+                                        <UniformGrid x:Name="ChargeMeter" Rows="1" Height="10"/>
+                                        <TextBlock x:Name="Source" Style="{StaticResource Sub}" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <Border Grid.Row="2" Style="{StaticResource Card}">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Click="Settings" Tag="storagesense"
+                                            ToolTip="Buka penyimpanan Windows" Padding="8" FontFamily="Segoe MDL2 Assets"
+                                            Content=""/>
+                                        <TextBlock Text="Penyimpanan" Style="{StaticResource Title}"/>
+                                    </DockPanel>
+                                    <TextBlock Grid.Row="1" Style="{StaticResource Big}" x:Name="DiskValue" FontSize="34"/>
+                                    <StackPanel Grid.Row="2">
+                                        <UniformGrid x:Name="DriveMeter" Rows="1" Height="10"/>
+                                        <TextBlock x:Name="Disk" Style="{StaticResource Sub}" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Grid>
+                <StackPanel x:Name="Processes" Visibility="Collapsed" Margin="0,28,0,0">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <TextBlock Text="Cari" Style="{StaticResource Sub}" Margin="0,0,12,0"/>
+                            <TextBox Width="220" Padding="10,8" VerticalContentAlignment="Center" x:Name="Search"
+                                Background="#242629" Foreground="White" BorderBrush="#53565C" CaretBrush="White"
+                                AutomationProperties.Name="Cari proses" TextChanged="FilterChanged"/>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Title}" FontSize="28" Text="Penggunaan memori"/>
+                    </DockPanel>
+                    <TextBlock x:Name="ProcessInfo" Style="{StaticResource Sub}" Margin="0,10,0,20"/>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,12">
+                                <TextBlock DockPanel.Dock="Right" Width="110" TextAlignment="Right" Text="RAM fisik"
+                                    Style="{StaticResource Sub}"/>
+                                <TextBlock DockPanel.Dock="Right" Width="100" TextAlignment="Center" Text="Jumlah"
+                                    Style="{StaticResource Sub}"/>
+                                <TextBlock Text="Nama proses" Style="{StaticResource Sub}"/>
+                            </DockPanel>
+                            <ItemsControl x:Name="Rows">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="#34363A" BorderThickness="0,1,0,0" Padding="0,12">
+                                            <DockPanel>
+                                                <TextBlock Width="110" DockPanel.Dock="Right" TextAlignment="Right"
+                                                    Text="{Binding Size}" FontFamily="Consolas"/>
+                                                <TextBlock Width="100" DockPanel.Dock="Right" TextAlignment="Center"
+                                                    Text="{Binding Count}" Foreground="#BEC0C2"/>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition/>
+                                                        <ColumnDefinition/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"
+                                                        ToolTip="{Binding Name}"/>
+                                                    <Border Grid.Column="1" Height="5" Background="#303236">
+                                                        <Border Background="#83C5DA">
+                                                            <Border.RenderTransform>
+                                                                <ScaleTransform ScaleX="{Binding Fraction}"/>
+                                                            </Border.RenderTransform>
+                                                        </Border>
+                                                    </Border>
+                                                </Grid>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <DockPanel x:Name="Pages" Margin="0,12,0,0" Visibility="Collapsed">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button x:Name="PreviousPage" Content="Sebelumnya" Click="ChangePage" Margin="0,0,8,0"/>
+                                    <Button x:Name="NextPage" Content="Berikutnya" Click="ChangePage"/>
+                                </StackPanel>
+                                <TextBlock x:Name="PageInfo" Style="{StaticResource Sub}"/>
+                            </DockPanel>
+                            <TextBlock x:Name="Empty" Text="Tidak ada hasil." HorizontalAlignment="Center" Margin="0,24"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock
+                        Text="Memori bersama bisa terhitung di beberapa proses. Totalnya bisa berbeda dari penggunaan RAM sistem."
+                        Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,14"/>
+                </StackPanel>
+                <StackPanel x:Name="Power" Visibility="Collapsed" Margin="0,28,0,0">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Pengaturan daya" Tag="powersleep" Click="Settings"/>
+                        <TextBlock Text="Baterai" Style="{StaticResource Title}" FontSize="28"/>
+                    </DockPanel>
+                    <Border Style="{StaticResource Card}" Margin="0,20,0,16">
+                        <UniformGrid Columns="3">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Sub}" Text="Daya tersisa"/>
+                                <TextBlock x:Name="ChargeValue" Style="{StaticResource Big}" FontSize="27" Margin="0,6"/>
+                                <TextBlock x:Name="ChargeSource" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Sub}" Text="Perkiraan waktu pakai"/>
+                                <TextBlock x:Name="TimeLeft" Style="{StaticResource Big}" FontSize="27" Margin="0,6"/>
+                                <TextBlock x:Name="TimeHint" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Sub}" Text="Penghemat energi"/>
+                                <TextBlock x:Name="SaverState" Style="{StaticResource Big}" FontSize="27" Margin="0,6"/>
+                                <TextBlock x:Name="SaverHint" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                            </StackPanel>
+                        </UniformGrid>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                        <StackPanel>
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <RadioButton Content="Mati" GroupName="Reminder" Tag="0" Checked="SelectReminder" IsChecked="True"/>
+                                    <RadioButton Content="60%" GroupName="Reminder" Tag="60" Checked="SelectReminder"/>
+                                    <RadioButton Content="80%" GroupName="Reminder" Tag="80" Checked="SelectReminder"/>
+                                    <RadioButton Content="100%" GroupName="Reminder" Tag="100" Checked="SelectReminder"/>
+                                </StackPanel>
+                                <TextBlock Text="Pengingat cabut adaptor" Style="{StaticResource Title}"/>
+                            </DockPanel>
+                            <TextBlock
+                                Text="Saat pemantauan aktif, pengingat berbunyi sekali. Cabut adaptor secara manual untuk menghentikan pengisian."
+                                TextWrapping="Wrap" Style="{StaticResource Sub}" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="38*" MinWidth="292"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="62*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Title}" Text="Kesehatan baterai"/>
+                                <TextBlock x:Name="Health" FontSize="36" FontWeight="SemiBold" Foreground="#8DD8A8"
+                                    Margin="0,12,0,0" Text="—"/>
+                                <UniformGrid x:Name="HealthMeter" Rows="1" Height="8" Margin="0,8,0,10"/>
+                                <TextBlock x:Name="HealthStatus" Text="Menunggu data" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                                <Border Height="1" Background="#34363A" Margin="0,15"/>
+                                <DockPanel Margin="0,4">
+                                    <TextBlock DockPanel.Dock="Right" Text="—" x:Name="FullCapacity" FontWeight="SemiBold"/>
+                                    <TextBlock Style="{StaticResource Sub}" Text="Kapasitas penuh"/>
+                                </DockPanel>
+                                <DockPanel Margin="0,4">
+                                    <TextBlock DockPanel.Dock="Right" Text="—" x:Name="DesignCapacity" FontWeight="SemiBold"/>
+                                    <TextBlock Style="{StaticResource Sub}" Text="Kapasitas desain"/>
+                                </DockPanel>
+                                <DockPanel Margin="0,4">
+                                    <TextBlock DockPanel.Dock="Right" Text="—" x:Name="Cycles" FontWeight="SemiBold"/>
+                                    <TextBlock Style="{StaticResource Sub}" Text="Siklus pengisian"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource Card}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource Sub}" Text="5 menit"/>
+                                    <TextBlock Text="Riwayat daya" Style="{StaticResource Title}"/>
+                                </DockPanel>
+                                <h:Timeline x:Name="ChargeGraph" Height="180" Margin="0,18,0,12"/>
+                                <TextBlock x:Name="PowerSummary" Style="{StaticResource Sub}"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+                <StackPanel x:Name="Thermals" Visibility="Collapsed" Margin="0,28,0,0">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Baca ulang" Click="RetrySensors" x:Name="Retry"/>
+                        <TextBlock Style="{StaticResource Title}" FontSize="28" Text="Pendinginan"/>
+                    </DockPanel>
+                    <Border Style="{StaticResource Card}" Margin="0,20,0,16">
+                        <StackPanel>
+                            <UniformGrid Columns="3">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Sub}" Text="Suhu CPU"/>
+                                    <TextBlock x:Name="CpuTemperature" FontSize="28" FontWeight="SemiBold" Text="—" Margin="0,6,0,0"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Sub}" Text="Kecepatan kipas tertinggi"/>
+                                    <TextBlock x:Name="FanSpeed" FontSize="28" FontWeight="SemiBold" Text="—" Margin="0,6,0,0"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Sub}" Text="Suhu baterai"/>
+                                    <TextBlock x:Name="BatteryTemperature" FontSize="28" FontWeight="SemiBold" Text="—" Margin="0,6,0,0"/>
+                                </StackPanel>
+                            </UniformGrid>
+                            <TextBlock x:Name="SensorStatus" Text="Lanjutkan pemantauan untuk membaca sensor."
+                                Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,16,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Kebijakan pendinginan Windows" Style="{StaticResource Title}"/>
+                            <TextBlock
+                                Text="Mode aktif memprioritaskan kipas. Mode pasif memprioritaskan penurunan kinerja CPU. Firmware menentukan RPM aktual."
+                                Style="{StaticResource Sub}" Margin="0,8,0,12" TextWrapping="Wrap"/>
+                            <Border BorderThickness="0,1,0,0" BorderBrush="#34363A" Padding="0,14">
+                                <DockPanel>
+                                    <Button x:Name="AcSwitch" Click="ChangePolicy" DockPanel.Dock="Right" MinWidth="148"
+                                        Content="Ubah mode"/>
+                                    <TextBlock x:Name="AcMode" DockPanel.Dock="Right" Foreground="#FF996C" Margin="0,0,24,0"
+                                        VerticalAlignment="Center"/>
+                                    <TextBlock Text="Dengan adaptor" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                </DockPanel>
+                            </Border>
+                            <Border BorderThickness="0,1,0,0" BorderBrush="#34363A" Padding="0,14">
+                                <DockPanel>
+                                    <Button x:Name="DcSwitch" Click="ChangePolicy" DockPanel.Dock="Right" MinWidth="148"
+                                        Content="Ubah mode"/>
+                                    <TextBlock x:Name="DcMode" DockPanel.Dock="Right" Foreground="#FF996C" Margin="0,0,24,0"
+                                        VerticalAlignment="Center"/>
+                                    <TextBlock Text="Dengan baterai" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                </DockPanel>
+                            </Border>
+                            <TextBlock x:Name="PolicyStatus" TextWrapping="Wrap" Style="{StaticResource Sub}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <StackPanel x:Name="Preferences" Visibility="Collapsed" Margin="0,28,0,0">
+                    <DockPanel>
+                        <TextBlock x:Name="VersionLabel" Style="{StaticResource Sub}" DockPanel.Dock="Right"/>
+                        <TextBlock Style="{StaticResource Title}" FontSize="28" Text="Pengaturan"/>
+                    </DockPanel>
+                    <Border Style="{StaticResource Card}" Margin="0,20,0,16">
+                        <StackPanel>
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <RadioButton GroupName="Rate" x:Name="FastRate" Content="1 detik" Checked="RateChanged"/>
+                                    <RadioButton GroupName="Rate" x:Name="NormalRate" Content="2 detik" Checked="RateChanged"
+                                        IsChecked="True"/>
+                                    <RadioButton GroupName="Rate" x:Name="SlowRate" Content="5 detik" Checked="RateChanged"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Interval pemantauan" FontWeight="SemiBold"/>
+                                    <TextBlock Style="{StaticResource Sub}" Text="Pilih 5 detik untuk mengurangi frekuensi pembacaan."/>
+                                </StackPanel>
+                            </DockPanel>
+                            <Border Height="1" Margin="0,18" Background="#333539"/>
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <RadioButton GroupName="Theme" x:Name="CarbonTheme" Content="Karbon" Checked="ThemeChanged"
+                                        IsChecked="True"/>
+                                    <RadioButton GroupName="Theme" x:Name="OledTheme" Content="Hitam OLED" Checked="ThemeChanged"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Tema" FontWeight="SemiBold"/>
+                                    <TextBlock Style="{StaticResource Sub}" Text="Tampilan berlaku selama sesi ini."/>
+                                </StackPanel>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Title}" Text="Pintasan Windows"/>
+                            <UniformGrid Columns="3" Margin="0,12,0,0">
+                                <Button Padding="12,12" Click="Settings" Tag="display" Margin="0,5,10,5">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center"
+                                            Foreground="#FF996C" Text="" Margin="0,0,10,0"/>
+                                        <TextBlock Text="Layar"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Padding="12,12" Click="Settings" Tag="powersleep" Margin="0,5,10,5">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center"
+                                            Foreground="#FF996C" Text="" Margin="0,0,10,0"/>
+                                        <TextBlock Text="Daya dan baterai"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Padding="12,12" Click="Settings" Tag="storagesense" Margin="0,5,10,5">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center"
+                                            Foreground="#FF996C" Text="" Margin="0,0,10,0"/>
+                                        <TextBlock Text="Penyimpanan"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Padding="12,12" Click="Settings" Tag="easeofaccess-keyboard" Margin="0,5,10,5">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center"
+                                            Foreground="#FF996C" Text="" Margin="0,0,10,0"/>
+                                        <TextBlock Text="Keyboard"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Padding="12,12" Click="Settings" Tag="devices-touchpad" Margin="0,5,10,5">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center"
+                                            Foreground="#FF996C" Text="" Margin="0,0,10,0"/>
+                                        <TextBlock Text="Touchpad"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Padding="12,12" Click="Settings" Tag="privacy-webcam" Margin="0,5,10,5">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center"
+                                            Foreground="#FF996C" Text="" Margin="0,0,10,0"/>
+                                        <TextBlock Text="Kamera"/>
+                                    </StackPanel>
+                                </Button>
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
+</Window>
